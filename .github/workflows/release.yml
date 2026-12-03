@@ -6,25 +6,23 @@ on:
       - main
 
 permissions:
-  id-token: write
-  contents: write
+  id-token: write # npm trusted publishing
+  contents: write # push the version bump and create the GitHub release
 
 jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           # Fetch all history to enable version bumping
           fetch-depth: 0
 
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: '24'
           registry-url: 'https://registry.npmjs.org'
 
-      - name: Update npm
-        run: npm install -g npm@latest
       - run: npm ci
 
       # Gate the release: nothing is bumped, published or pushed when these fail
@@ -54,7 +52,7 @@ jobs:
           git push --tags
 
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ steps.version_bump.outputs.new_version }}
           generate_release_notes: true
