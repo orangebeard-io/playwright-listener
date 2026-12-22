@@ -4,6 +4,7 @@ on: [push, pull_request]
 
 permissions:
   contents: read
+  pull-requests: write # Orangebeard pipeline summary comment
 
 jobs:
   test:
@@ -20,7 +21,25 @@ jobs:
         run: npm ci
       - name: Run lint
         run: npm run lint
+      # Only the pull request run reports to Orangebeard: a push to its branch runs the same tests.
+      # Pull requests from forks get no secrets, so their tests run without reporting.
       - name: Run tests
         run: npm test
+        env:
+          ORANGEBEARD_ENDPOINT: https://app.orangebeard.io/orangebeard
+          ORANGEBEARD_PROJECT: listeners
+          ORANGEBEARD_TOKEN: ${{ github.event_name == 'pull_request' && secrets.ORANGEBEARD_TOKEN || '' }}
+          ORANGEBEARD_TESTSET: playwright-listener
+          ORANGEBEARD_DESCRIPTION: ${{ github.event.pull_request.title }}
+          ORANGEBEARD_ATTRIBUTES: pipeline:pull-request;pr:${{ github.event.pull_request.number }}
+          ORANGEBEARD_REFERENCE_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          ORANGEBEARD_RUN_INFO_FILE: ${{ runner.temp }}/orangebeard-run-info.jsonl
+      # Shows the Orangebeard run in the job summary and in a comment on the pull request.
+      - name: Orangebeard summary
+        uses: orangebeard-io/pipeline-summary-action@v1
+        if: always() && github.event_name == 'pull_request'
+        with:
+          token: ${{ secrets.ORANGEBEARD_TOKEN }}
+          run-info-file: ${{ runner.temp }}/orangebeard-run-info.jsonl
       - name: Build
         run: npm run build

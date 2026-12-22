@@ -33,6 +33,7 @@
   "homepage": "https://github.com/orangebeard-io/playwright-listener#readme",
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@orangebeard-io/jest-listener": "^2.0.4",
     "@playwright/test": "^1.65.2",
     "@types/jest": "^30.0.0",
     "@types/node": "^24.19.4",
