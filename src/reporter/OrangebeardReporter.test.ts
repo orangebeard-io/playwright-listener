@@ -57,8 +57,9 @@ jest.mock('@orangebeard-io/javascript-client', () => {
       events.push('finishTest');
     });
 
-    finishTestRun = jest.fn(async () => {
+    finishTestRun = jest.fn(async (testRunUUID: string) => {
       events.push('finishTestRun');
+      return { testRunUUID, testRunId: 1, status: 'ACCEPTED', url: 'https://example.com/1' };
     });
   }
 
@@ -224,6 +225,15 @@ describe('OrangebeardReporter attachment memory', () => {
 });
 
 describe('OrangebeardReporter finishing the run', () => {
+  it('does not pass the finish result to Playwright, which would use its status as run status', async () => {
+    const reporter = new OrangebeardReporter();
+    reporter.onBegin();
+
+    await expect(reporter.onEnd()).resolves.toBeUndefined();
+
+    expect(fakeClient(reporter).finishTestRun).toHaveBeenCalledTimes(1);
+  });
+
   it('finishes the run even when a deferred finish fails', async () => {
     mockClientBehaviour.failFinishTest = true;
     jest.spyOn(console, 'error').mockImplementation(() => undefined);
