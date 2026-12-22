@@ -30,6 +30,23 @@ jobs:
         run: npm run lint
       - name: Run tests
         run: npm test
+        env:
+          ORANGEBEARD_ENDPOINT: https://app.orangebeard.io/orangebeard
+          ORANGEBEARD_PROJECT: listeners
+          ORANGEBEARD_TOKEN: ${{ secrets.ORANGEBEARD_TOKEN }}
+          ORANGEBEARD_TESTSET: playwright-listener
+          ORANGEBEARD_DESCRIPTION: ${{ github.event.head_commit.message }}
+          ORANGEBEARD_ATTRIBUTES: pipeline:release
+          ORANGEBEARD_REFERENCE_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          ORANGEBEARD_RUN_INFO_FILE: ${{ runner.temp }}/orangebeard-run-info.jsonl
+      # Shows the Orangebeard run in the job summary; a push to main has no pull request to comment on.
+      - name: Orangebeard summary
+        uses: orangebeard-io/pipeline-summary-action@v1
+        if: always()
+        with:
+          token: ${{ secrets.ORANGEBEARD_TOKEN }}
+          run-info-file: ${{ runner.temp }}/orangebeard-run-info.jsonl
+          comment: 'false'
 
       - name: Bump version
         id: version_bump

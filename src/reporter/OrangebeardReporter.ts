@@ -69,7 +69,8 @@ export class OrangebeardReporter implements Reporter {
         promise.catch((err) => console.error('Error reporting to Orangebeard:', err)),
       ),
     );
-    return this.client.finishTestRun(this.testRunId, { endTime: getTime() });
+    // do not return the result: Playwright would take its `status` as the status of the run
+    await this.client.finishTestRun(this.testRunId, { endTime: getTime() });
   }
 
   onStdErr(chunk: string | Buffer, test: void | TestCase): void {
