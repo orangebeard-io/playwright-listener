@@ -1,6 +1,6 @@
 {
   "name": "@orangebeard-io/playwright-orangebeard-reporter",
-  "version": "1.0.13",
+  "version": "1.0.14",
   "description": "A Playwright reporter to report to Orangebeard.io",
   "main": "dist/index.js",
   "files": [
